@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("POSTGRES_PRISMA_URL")
+  directUrl = env("POSTGRES_URL_NON_POOLING")
+}
+
+model Client {
+  id               String       @id @default(cuid())
+  squareCustomerId String?      @unique
+  name             String
+  phone            String?
+  email            String?
+  createdAt        DateTime     @default(now())
+  entries          ColorEntry[]
+}
+
+model Product {
+  id        String              @id @default(cuid())
+  brand     String
+  line      String?
+  shade     String
+  unit      String
+  color     String              @default("#B5613F")
+  stock     Float               @default(0)
+  fullStock Float               @default(0)
+  threshold Float               @default(0)
+  createdAt DateTime            @default(now())
+  usages    ColorEntryProduct[]
+}
+
+model ColorEntry {
+  id        String              @id @default(cuid())
+  clientId  String
+  client    Client              @relation(fields: [clientId], references: [id])
+  stylist   String
+  date      DateTime
+  notes     String?
+  createdAt DateTime            @default(now())
+  products  ColorEntryProduct[]
+}
+
+model ColorEntryProduct {
+  id           String     @id @default(cuid())
+  colorEntryId String
+  colorEntry   ColorEntry @relation(fields: [colorEntryId], references: [id], onDelete: Cascade)
+  productId    String
+  product      Product    @relation(fields: [productId], references: [id])
+  amount       Float
+  label        String
+  unit         String
+}
